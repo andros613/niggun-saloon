@@ -18,7 +18,7 @@ https://andros613.github.io/niggun-saloon/ (GitHub Pages, repo `andros613/niggun
 - `web/` — Astro + React frontend. `web/public/assets/` holds copies of the renders.
 
 ## Workflows
-- New niggun: `uv run tools/seed_niggun.py "Title" [--variant-of NNN] [--key "e minor"] [--time 6/8] [--tempo 50] [--tags a,b]`.
+- New niggun (human steps in `NEW_NIGGUN.md`): `uv run tools/seed_niggun.py "Title" [--variant-of NNN] [--key "e minor"] [--time 6/8] [--tempo 50] [--tags a,b]`.
   The template is `tools/templates/niggun_template.ly`.
 - Render locally only (the CI render workflow is disabled: macOS Garamond vs EB Garamond on Ubuntu
   produced different PDFs). Needs `lilypond` 2.24.4, `fluidsynth`, `ffmpeg`, `lame`; soundfont via `NIGGUN_SF`.
