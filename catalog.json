@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-06-29T06:57:14.913772+00:00",
-  "count": 37,
+  "generated_at": "2026-11-30T06:57:31.463995+00:00",
+  "count": 38,
   "nigguns": [
     {
       "id": "001",
@@ -1723,6 +1723,45 @@
       "tags": [
         "shabbat",
         "kabbalat_shabbat"
+      ],
+      "piano_arrangements": [],
+      "choral_arrangements": []
+    },
+    {
+      "id": "028",
+      "dir": "niggun-028-ufaratzta",
+      "title": "Ufaratzta",
+      "subtitle": "Jewish Folk Song",
+      "arranger": "Amichai Andy Rosenbaum",
+      "date_gregorian": "November 2026",
+      "date_hebrew": "Kislev 5787",
+      "version": "v01",
+      "license": "Licensed under CC BY-NC-SA 4.0",
+      "key": "D major",
+      "tempo_bpm": 120,
+      "description": "",
+      "variant_of": null,
+      "arrangement_type": null,
+      "assets": {
+        "has_ly": true,
+        "has_pdf": true,
+        "has_mp3": true,
+        "has_midi": true,
+        "has_words_he": true,
+        "has_words_en": true,
+        "has_words_th_en": false,
+        "has_words_as_ashk": true,
+        "has_versions_dir": false
+      },
+      "asset_urls": {
+        "mp3": "assets/niggun-028-ufaratzta/niggun_028_ufaratzta.mp3",
+        "pdf": "assets/niggun-028-ufaratzta/niggun_028_ufaratzta.pdf",
+        "midi": "assets/niggun-028-ufaratzta/niggun_028_ufaratzta.midi",
+        "ly": "assets/niggun-028-ufaratzta/niggun_028_ufaratzta.ly"
+      },
+      "references": [],
+      "tags": [
+        "chabad"
       ],
       "piano_arrangements": [],
       "choral_arrangements": []
