@@ -101,7 +101,7 @@ upper = \relative c' {
   \clef treble
   \key d \minor
   \time 6/8
-  \tempo 8 = 110
+  \tempo 8 = 120
 
   \repeat volta 2 {
     \upperACommon
@@ -130,7 +130,7 @@ upper = \relative c' {
     \set Score.repeatCommands = #'((volta #f))
     \once \override Score.TextMark.direction = #DOWN
     \textEndMark \markup \italic "Fine"
-    \section
+    \bar ".|:-|."
   }
 
   \break
@@ -154,7 +154,7 @@ upper = \relative c' {
 
 theScore = {
   \new PianoStaff <<
-    \new Staff = upper { \set Staff.midiInstrument = #"french horn" \new Voice = "singer" \upper  }
+    \new Staff = upper { \set Staff.midiInstrument = #"trombone" \new Voice = "singer" \upper  }
     % \new Staff = lower { \lower }
   >>
 }
