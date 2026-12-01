@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-11-30T06:57:31.463995+00:00",
+  "generated_at": "2026-12-01T08:07:54.043970+00:00",
   "count": 38,
   "nigguns": [
     {
       "id": "001",
       "dir": "niggun-001-r-eade",
       "title": "Rabbi Eade",
-      "subtitle": "Jewish Chassidich Niggun heard from Rabbi Moshe Chaim Eade at Aish HaTorah",
+      "subtitle": "Jewish Chassidic Niggun heard from Rabbi Moshe Chaim Eade at Aish HaTorah",
       "arranger": "Amichai Andy Rosenbaum",
       "date_gregorian": "April 2025",
       "date_hebrew": "Nissan 5785",
-      "version": "v02",
+      "version": "v03",
       "license": "Licensed under CC BY-NC-SA 4.0",
       "key": "D minor",
-      "tempo_bpm": 110,
+      "tempo_bpm": 120,
       "description": "",
       "variant_of": null,
       "arrangement_type": null,
