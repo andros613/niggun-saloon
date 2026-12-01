@@ -2,7 +2,7 @@
 
 \header {
   title = "Niggun 001 - Rabbi Eade"
-  subtitle = "Jewish Chassidich Niggun heard from Rabbi Moshe Chaim Eade at Aish HaTorah"
+  subtitle = "Jewish Chassidic Niggun heard from Rabbi Moshe Chaim Eade at Aish HaTorah"
   arranger = "Arranged by Amichai Andy Rosenbaum | Nissan 5785 / April 2025 | v03 | B''H"
   copyright = "Licensed under CC BY-NC-SA 4.0"
 }
@@ -65,7 +65,7 @@ upperBEndTwo = \relative c' {
 }
 
 upperBEndThree = \relative c' {
-  d2.\)
+  d2. \tag #'midi \)
 }
 
 upperCCommon = \relative c' {
@@ -113,12 +113,24 @@ upper = \relative c' {
   
   \break
 
+  \segnoMark 1
   \repeat volta 2 {
     \upperBCommon
     \alternative {
       \upperBEndOne
       \upperBEndTwo
     }
+  }
+  
+  \tag #'print {
+    \bar "||"
+    \once \override Score.VoltaBracketSpanner.outside-staff-priority = ##f
+    \set Score.repeatCommands = #'((volta "3."))
+    \upperBEndThree
+    \set Score.repeatCommands = #'((volta #f))
+    \once \override Score.TextMark.direction = #DOWN
+    \textEndMark \markup \italic "Fine"
+    \section
   }
 
   \break
@@ -131,9 +143,9 @@ upper = \relative c' {
     }
   }
 
-  \break
-  \upperBCommon
-  \upperBEndThree
+  \jump "D.S. al Fine"
+  \tag #'midi { \upperBCommon \upperBEndThree }
+
 
 }
 
@@ -148,7 +160,7 @@ theScore = {
 }
 
 \score {
-  \theScore
+  \removeWithTag #'midi \theScore
   \layout { }
   % \midi { \context { \Score midiRepeatTypes #onlyRepeats } }
 }
@@ -156,7 +168,7 @@ theScore = {
 \score {
 \unfoldRepeats {
   \transpose c' c  {
-  \theScore
+  \removeWithTag #'print \theScore
 }
 }
   \midi { }
