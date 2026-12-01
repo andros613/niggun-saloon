@@ -154,7 +154,7 @@ upper = \relative c' {
 
 theScore = {
   \new PianoStaff <<
-    \new Staff = upper { \set Staff.midiInstrument = #"trombone" \new Voice = "singer" \upper  }
+    \new Staff = upper { \set Staff.midiInstrument = #"clarinet" \new Voice = "singer" \upper  }
     % \new Staff = lower { \lower }
   >>
 }
