@@ -1,0 +1,51 @@
+{
+  "id": "029",
+  "dir": "niggun-029-didan-natzach",
+  "title": "Didan Natzach",
+  "subtitle": "Jewish Folk Song",
+  "arranger": "Amichai Andy Rosenbaum",
+  "date_gregorian": "December 2026",
+  "date_hebrew": "Teves 5787",
+  "version": "v01",
+  "license": "Licensed under CC BY-NC-SA 4.0",
+  "key": "C major",
+  "tempo_bpm": 120,
+  "description": "",
+  "variant_of": null,
+  "arrangement_type": null,
+  "assets": {
+    "has_ly": true,
+    "has_pdf": true,
+    "has_mp3": true,
+    "has_midi": true,
+    "has_words_he": true,
+    "has_words_en": true,
+    "has_words_th_en": false,
+    "has_words_as_ashk": false,
+    "has_versions_dir": false
+  },
+  "asset_urls": {
+    "mp3": "assets/niggun-029-didan-natzach/niggun_029_didan_natzach.mp3",
+    "pdf": "assets/niggun-029-didan-natzach/niggun_029_didan_natzach.pdf",
+    "midi": "assets/niggun-029-didan-natzach/niggun_029_didan_natzach.midi",
+    "ly": "assets/niggun-029-didan-natzach/niggun_029_didan_natzach.ly"
+  },
+  "references": [
+    {
+      "url": "https://www.chabad.org/therebbe/livingtorah/player_cdo/aid/213521/jewish/Didan-Notzach.htm",
+      "label": "Video 1",
+      "type": "link"
+    },
+    {
+      "url": "https://www.chabad.org/therebbe/livingtorah/player_cdo/aid/604934/jewish/Didan-Notzach.htm",
+      "label": "Video 2",
+      "type": "link"
+    },
+    {
+      "url": "https://www.chabad.org/therebbe/livingtorah/player_cdo/aid/343055/jewish/Didan-Notzach.htm",
+      "label": "Video 3",
+      "type": "link"
+    }
+  ],
+  "tags": []
+}
