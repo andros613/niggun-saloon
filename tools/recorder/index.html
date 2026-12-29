@@ -136,6 +136,10 @@ function review(dir, blob) {
   const row = $(`.btns[data-dir="${dir}"]`).closest('.row');
   const box = document.createElement('div'); box.className = 'review';
   const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(blob);
+  // Confirm style/section per take: the header pickers are sticky and easy to forget.
+  const style = $('#style').cloneNode(true); style.value = $('#style').value; style.removeAttribute('id');
+  const section = $('#section').cloneNode(true); section.value = $('#section').value; section.removeAttribute('id');
+  style.title = 'how you sang this take'; section.title = 'which part of the tune';
   const notes = document.createElement('input'); notes.type = 'text'; notes.maxLength = 500; notes.placeholder = 'notes (optional): e.g. off-key in part 2';
   const save = document.createElement('button'); save.className = 'save'; save.textContent = 'Save';
   const discard = document.createElement('button'); discard.textContent = 'Discard';
@@ -143,8 +147,8 @@ function review(dir, blob) {
   discard.onclick = () => { done(); setStatus('Discarded'); };
   save.onclick = async () => {
     save.disabled = discard.disabled = true;
-    const meta = { kind: dir === 'distractor' ? 'distractor' : 'niggun', style: $('#style').value,
-      section: $('#section').value, notes: notes.value, mime_type: blob.type };
+    const meta = { kind: dir === 'distractor' ? 'distractor' : 'niggun', style: style.value,
+      section: section.value, notes: notes.value, mime_type: blob.type };
     if (dir === 'distractor') meta.distractor_label = $('#dlabel').value.trim(); else meta.niggun_dir = dir;
     try {
       const r = await fetch('/api/takes', { method: 'POST', body: blob,
@@ -155,7 +159,7 @@ function review(dir, blob) {
       if (dir === 'distractor') $('#dlabel').value = '';
     } catch (e) { setStatus('Save failed: ' + e.message, true); save.disabled = discard.disabled = false; }
   };
-  box.append(au, notes, save, discard); row.append(box);
+  box.append(au, style, section, notes, save, discard); row.append(box);
   setStatus('Review the take, then Save or Discard');
 }
 
