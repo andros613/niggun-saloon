@@ -28,3 +28,6 @@ __pycache__/
 
 # Claude tmp
 handoff.md
+
+# Sanhedrin council work folders (planning notes, spikes): local only
+.sanhedrin/
