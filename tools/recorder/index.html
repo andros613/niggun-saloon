@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Niggun Saloon · Recording booth</title>
+<style>
+  :root { --bg:#faf7f2; --ink:#2b2622; --muted:#7a6f66; --line:#e4ddd3; --accent:#8a3b1f; --ok:#2f6b3a; --rec:#c0392b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 20px; }
+  h1 { font:600 20px Georgia, serif; margin:0 0 8px; }
+  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .controls label { color:var(--muted); font-size:13px; }
+  select, input[type=text] { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  #status { margin-left:auto; font-size:13px; color:var(--muted); }
+  #status.err { color:var(--rec); font-weight:600; }
+  main { max-width:900px; margin:0 auto; padding:12px 20px 80px; }
+  .row { display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .title { font-weight:600; } .sub { color:var(--muted); font-size:13px; }
+  .takes { font-size:12px; color:var(--muted); margin-left:6px; }
+  .takes.has { color:var(--ok); font-weight:600; }
+  .btns { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  button { font:inherit; font-size:13px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:default; }
+  button.rec { border-color:var(--rec); color:var(--rec); }
+  button.rec.on { background:var(--rec); color:#fff; }
+  button.save { border-color:var(--ok); color:var(--ok); }
+  .timer { font-variant-numeric:tabular-nums; font-size:13px; width:3.5em; text-align:right; color:var(--muted); }
+  .review { grid-column:1 / -1; display:flex; gap:8px; align-items:center; }
+  .review audio { height:32px; flex:1; }
+  .review input { flex:1; }
+  h2 { font:600 16px Georgia, serif; margin:28px 0 4px; }
+  .hint { color:var(--muted); font-size:13px; margin:0 0 8px; }
+  #meter { width:90px; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  #meter > div { height:100%; width:0; background:var(--ok); transition:width .05s; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Recording booth <span class="sub">· local only, saved to your disk</span></h1>
+  <div class="controls">
+    <label>Singing style <select id="style">
+      <option value="syllables">syllables (ya-ba-bam)</option>
+      <option value="words">with words</option>
+      <option value="humming">humming</option>
+      <option value="whistling">whistling</option>
+    </select></label>
+    <label>Part of the tune <select id="section">
+      <option value="start">from the start</option>
+      <option value="middle">from the middle</option>
+      <option value="end">the ending</option>
+      <option value="whole">whole thing</option>
+    </select></label>
+    <label>Mic level</label><div id="meter"><div></div></div>
+    <span id="status">loading…</span>
+  </div>
+</header>
+<main>
+  <p class="hint">Sing 10–30 seconds from memory, in whatever key is comfortable. Listening to the reference first is fine,
+  but sing in your own key and tempo, not along with it. Review a take, then Save or Discard.</p>
+  <div id="list"></div>
+  <h2>Distractors</h2>
+  <p class="hint">Things that should <b>not</b> match: other songs, made-up tunes, other people's niggunim not on the site.</p>
+  <div class="row" id="distractor-row">
+    <div><input type="text" id="dlabel" maxlength="80" placeholder="What is it? e.g. Hava Nagila, made-up tune #1" style="width:100%">
+      <span class="takes" data-takes="distractor"></span></div>
+    <div class="btns" data-dir="distractor"></div>
+  </div>
+</main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const statusEl = $('#status');
+function setStatus(msg, err = false) { statusEl.textContent = msg; statusEl.className = err ? 'err' : ''; }
+
+let stream = null, recorder = null, chunks = [], activeDir = null, t0 = 0, tick = null;
+
+async function getStream() {
+  if (stream) return stream;
+  // Browser "voice" processing distorts pitch: turn all of it off.
+  stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize), bar = $('#meter > div');
+  (function loop() { an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v));
+    bar.style.width = Math.min(100, p * 100) + '%'; bar.style.background = p > 0.95 ? 'var(--rec)' : 'var(--ok)';
+    requestAnimationFrame(loop); })();
+  return stream;
+}
+
+function pickMime() {
+  for (const m of ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'])
+    if (MediaRecorder.isTypeSupported(m)) return m;
+  throw new Error('This browser cannot record audio with MediaRecorder');
+}
+
+function buttons(dir, hasRef) {
+  const box = $(`.btns[data-dir="${dir}"]`);
+  box.innerHTML = '';
+  if (hasRef) {
+    const a = new Audio(`/ref/${dir}`); a.preload = 'none';
+    const b = document.createElement('button'); b.textContent = '▶ reference';
+    b.onclick = () => { if (a.paused) { a.play(); b.textContent = '■ stop ref'; } else { a.pause(); a.currentTime = 0; b.textContent = '▶ reference'; } };
+    a.onended = () => b.textContent = '▶ reference';
+    box.append(b);
+  }
+  const timer = document.createElement('span'); timer.className = 'timer'; timer.textContent = '';
+  const rec = document.createElement('button'); rec.className = 'rec'; rec.textContent = '● Record';
+  rec.onclick = () => recorder && activeDir === dir ? stop() : start(dir, rec, timer);
+  box.append(timer, rec);
+}
+
+async function start(dir, btn, timer) {
+  if (recorder) { setStatus('Finish the current take first', true); return; }
+  if (dir === 'distractor' && !$('#dlabel').value.trim()) { setStatus('Give the distractor a label first', true); $('#dlabel').focus(); return; }
+  document.querySelectorAll('audio').forEach(a => a.pause());
+  try { await getStream(); } catch (e) { setStatus('Microphone blocked: ' + e.message, true); return; }
+  const mime = pickMime();
+  recorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 });
+  chunks = []; activeDir = dir;
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => review(dir, new Blob(chunks, { type: mime.split(';')[0] }));
+  recorder.start();
+  btn.classList.add('on'); btn.textContent = '■ Stop';
+  t0 = Date.now(); tick = setInterval(() => timer.textContent = ((Date.now() - t0) / 1000).toFixed(0) + ' s', 250);
+  setStatus('Recording…');
+}
+
+function stop() {
+  clearInterval(tick);
+  recorder.stop();
+  const btn = $(`.btns[data-dir="${activeDir}"] .rec`); btn.classList.remove('on'); btn.textContent = '● Record';
+}
+
+function review(dir, blob) {
+  const row = $(`.btns[data-dir="${dir}"]`).closest('.row');
+  const box = document.createElement('div'); box.className = 'review';
+  const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(blob);
+  const notes = document.createElement('input'); notes.type = 'text'; notes.maxLength = 500; notes.placeholder = 'notes (optional): e.g. off-key in part 2';
+  const save = document.createElement('button'); save.className = 'save'; save.textContent = 'Save';
+  const discard = document.createElement('button'); discard.textContent = 'Discard';
+  const done = () => { box.remove(); recorder = null; activeDir = null; $(`.btns[data-dir="${dir}"] .timer`).textContent = ''; };
+  discard.onclick = () => { done(); setStatus('Discarded'); };
+  save.onclick = async () => {
+    save.disabled = discard.disabled = true;
+    const meta = { kind: dir === 'distractor' ? 'distractor' : 'niggun', style: $('#style').value,
+      section: $('#section').value, notes: notes.value, mime_type: blob.type };
+    if (dir === 'distractor') meta.distractor_label = $('#dlabel').value.trim(); else meta.niggun_dir = dir;
+    try {
+      const r = await fetch('/api/takes', { method: 'POST', body: blob,
+        headers: { 'X-Take-Meta': JSON.stringify(meta), 'Content-Type': blob.type } });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.statusText);
+      done(); setStatus(`Saved ${j.take_id} (${j.duration_s} s)`); refreshCounts();
+      if (dir === 'distractor') $('#dlabel').value = '';
+    } catch (e) { setStatus('Save failed: ' + e.message, true); save.disabled = discard.disabled = false; }
+  };
+  box.append(au, notes, save, discard); row.append(box);
+  setStatus('Review the take, then Save or Discard');
+}
+
+async function refreshCounts() {
+  const list = await (await fetch('/api/melodies')).json();
+  let done = 0, mel = 0;
+  for (const m of list) {
+    const el = $(`[data-takes="${m.dir}"]`); if (!el) continue;
+    el.textContent = m.takes ? `${m.takes} take${m.takes > 1 ? 's' : ''}` : 'no takes yet';
+    el.classList.toggle('has', m.takes > 0);
+    if (m.dir !== 'distractor') { mel++; if (m.takes) done++; }
+  }
+  return `${done}/${mel} melodies recorded`;
+}
+
+(async function init() {
+  try {
+    const list = await (await fetch('/api/melodies')).json();
+    const host = $('#list');
+    for (const m of list) {
+      if (m.dir === 'distractor') continue;
+      const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = `<div><span class="title"></span> <span class="sub"></span><span class="takes" data-takes="${m.dir}"></span></div>
+        <div class="btns" data-dir="${m.dir}"></div>`;
+      $('.title', row).textContent = `${m.id} · ${m.title}`;
+      $('.sub', row).textContent = m.subtitle ? '· ' + m.subtitle : '';
+      host.append(row); buttons(m.dir, m.has_ref);
+    }
+    buttons('distractor', false);
+    setStatus(await refreshCounts());
+  } catch (e) { setStatus('Could not load the melody list: ' + e.message, true); }
+})();
+</script>
+</body>
+</html>
