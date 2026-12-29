@@ -42,6 +42,25 @@ const pdfUrl  = n.asset_urls?.pdf  ? `${base}${n.asset_urls.pdf}`  : null;
 const midiUrl = n.asset_urls?.midi ? `${base}${n.asset_urls.midi}` : null;
 const lyUrl   = n.asset_urls?.ly   ? `${base}${n.asset_urls.ly}`   : null;
 
+// Sheet-music page images rendered by tools/make_previews.py (browsers show PDFs in an iframe
+// unreliably, especially on phones). Files: assets/<dir>/previews/<pdf stem>-p<N>.png
+const pagePreviews: string[] = (() => {
+  if (!n.asset_urls?.pdf) return [];
+  const pdfRel = n.asset_urls.pdf;
+  const stem = path.basename(pdfRel, '.pdf');
+  const dir = path.resolve(process.cwd(), 'public', path.dirname(pdfRel), 'previews');
+  if (!fs.existsSync(dir)) return [];
+  const pageNum = (f: string) => {
+    const rest = f.startsWith(`${stem}-p`) && f.endsWith('.png') ? f.slice(stem.length + 2, -4) : '';
+    return /^\d+$/.test(rest) ? Number(rest) : null;
+  };
+  return fs.readdirSync(dir)
+    .map(f => ({ f, page: pageNum(f) }))
+    .filter(x => x.page !== null)
+    .sort((a, b) => a.page! - b.page!)
+    .map(x => `${base}${path.dirname(pdfRel)}/previews/${x.f}`);
+})();
+
 function sourceName(url: string): string {
   const domain = new URL(url).hostname.replace(/^www\./, '');
   const names: Record<string, string> = {
@@ -129,14 +148,20 @@ function sourceName(url: string): string {
     {pdfUrl && (
       <div class="pdf-viewer">
         <h2>Sheet Music</h2>
-        <div class="pdf-wrapper" id="pdf-wrapper">
-          <iframe id="pdf-iframe" src={pdfUrl} title={`${n.title} sheet music`} />
+        <div class="sheet-actions">
+          <a class="btn btn-primary" href={pdfUrl} download>Download PDF</a>
+          <a class="btn" href={pdfUrl} target="_blank" rel="noopener">Open full size</a>
         </div>
-        <div class="pdf-zoom-controls">
-          <button id="pdf-zoom-out" aria-label="Zoom out">−</button>
-          <span id="pdf-zoom-label">100%</span>
-          <button id="pdf-zoom-in" aria-label="Zoom in">+</button>
-        </div>
+        {pagePreviews.length > 0 ? (
+          <a class="sheet-pages" href={pdfUrl} target="_blank" rel="noopener" title="Open the full-size PDF">
+            {pagePreviews.map((src, i) => (
+              <img src={src} alt={`${n.title} sheet music, page ${i + 1} of ${pagePreviews.length}`}
+                   width="1200" height="1697" loading={i === 0 ? 'eager' : 'lazy'} />
+            ))}
+          </a>
+        ) : (
+          <p class="sheet-missing">Preview not available. Use the buttons above to view the PDF.</p>
+        )}
       </div>
     )}
 
@@ -275,28 +300,4 @@ function sourceName(url: string): string {
       audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
     }
   });
-
-  // PDF zoom
-  const iframe  = document.getElementById('pdf-iframe')    as HTMLIFrameElement | null;
-  const wrapper = document.getElementById('pdf-wrapper')   as HTMLDivElement | null;
-  const label   = document.getElementById('pdf-zoom-label') as HTMLSpanElement | null;
-  const zoomIn  = document.getElementById('pdf-zoom-in')   as HTMLButtonElement | null;
-  const zoomOut = document.getElementById('pdf-zoom-out')  as HTMLButtonElement | null;
-
-  let zoom = 1.0;
-  const STEP = 0.25;
-  const MIN = 0.5;
-  const MAX = 3.0;
-
-  function applyZoom() {
-    if (!iframe || !wrapper) return;
-    iframe.style.transform = `scale(${zoom})`;
-    // Expand the wrapper so the scaled content doesn't get clipped
-    iframe.style.width  = `${100 / zoom}%`;
-    iframe.style.height = `${100 / zoom}%`;
-    if (label) label.textContent = `${Math.round(zoom * 100)}%`;
-  }
-
-  zoomIn?.addEventListener('click',  () => { zoom = Math.min(MAX, zoom + STEP); applyZoom(); });
-  zoomOut?.addEventListener('click', () => { zoom = Math.max(MIN, zoom - STEP); applyZoom(); });
 </script>

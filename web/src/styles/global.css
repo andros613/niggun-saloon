@@ -189,43 +189,28 @@ main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
 }
 .download-links a:hover { background: var(--color-tag-bg); }
 
-.pdf-wrapper {
-  width: 100%;
-  height: 80vh;
-  overflow: auto;
+.sheet-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.5rem 0 0.75rem; }
+.btn {
+  display: inline-block;
+  padding: 0.45rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  margin-top: 0.5rem;
-  position: relative;
-}
-.pdf-wrapper iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  transform-origin: top left;
-  display: block;
-}
-.pdf-zoom-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--color-muted);
-}
-.pdf-zoom-controls button {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  border: 1px solid var(--color-border);
   background: var(--color-surface);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--color-primary);
-  font-weight: bold;
+  font-size: 0.9rem;
 }
-.pdf-zoom-controls button:hover { background: var(--color-tag-bg); }
+.btn:hover { text-decoration: none; border-color: var(--color-primary); }
+.btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-light, var(--color-primary)); }
+.sheet-pages { display: flex; flex-direction: column; gap: 0.75rem; }
+.sheet-pages img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.sheet-missing { color: var(--color-muted); font-size: 0.9rem; }
 
 .references h2 { margin-bottom: 0.75rem; }
 .ref-list { display: flex; flex-direction: column; gap: 0.75rem; }

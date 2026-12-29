@@ -6,7 +6,7 @@
 #
 # CI (deploy-site.yml) fires on pushes touching:
 #   catalog.json, data/**/metadata.json, web/**
-# Assets (mp3/pdf/midi/ly) are committed to web/public/assets/ by this script.
+# Assets (mp3/pdf/midi/ly + PNG page previews) are committed to web/public/assets/ by this script.
 
 set -euo pipefail
 
@@ -38,6 +38,10 @@ find data -type f -not -path "*/versions/*" \( -name "*.mp3" -o -name "*.pdf" -o
       mkdir -p "$dest"
       cp "$src" "$dest/"
     done
+
+echo ""
+echo "=== Step 3b: Render sheet-music page images (web/public/assets/*/previews/) ==="
+python3.13 tools/make_previews.py
 
 echo ""
 echo "=== Step 4: Stage changes ==="

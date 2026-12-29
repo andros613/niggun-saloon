@@ -16,6 +16,8 @@ https://andros613.github.io/niggun-saloon/ (GitHub Pages, repo `andros613/niggun
 - `tools/` — `seed_niggun.py` (scaffold a new niggun), `render.sh`, `build_metadata.py`,
   `build_catalog.py`, `as2th.py`, `align_text.py` (EN/HE words markup for the bottom of the `.ly`).
 - `web/` — Astro + React frontend. `web/public/assets/` holds copies of the renders.
+  The niggun page shows sheet music as PNG page images (`assets/<dir>/previews/<stem>-p<N>.png`,
+  rendered by `tools/make_previews.py`, needs poppler), not a PDF iframe, which phones show unreliably.
 
 ## Workflows
 - New niggun (human steps in `NEW_NIGGUN.md`): `uv run tools/seed_niggun.py "Title" [--variant-of NNN] [--key "e minor"] [--time 6/8] [--tempo 50] [--tags a,b]`.
