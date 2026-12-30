@@ -1,4 +1,4 @@
-"""Tests for tools/make_previews.py. Run: uv run --with pytest --with pyluach --with pydantic pytest tools/tests"""
+"""Tests for tools/make_previews.py. Run: uv run --with pytest --with pyluach --with pydantic --with numpy --with pillow --with scipy pytest tools/tests"""
 
 import shutil
 import sys
@@ -49,3 +49,24 @@ def test_removes_stale_pages(tmp_path: Path) -> None:
 def test_missing_pdf_raises(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="PDF not found"):
         mp.render_previews(tmp_path / "nope.pdf")
+
+
+def test_incipit_crops_first_staff_with_lyrics(tmp_path: Path) -> None:
+    src = REPO / "data" / "niggun-003-eishet-chayil" / "niggun_003_eishet_chayil.pdf"
+    if not src.exists():
+        pytest.skip("Eishet Chayil PDF not in data/")
+    pdf = tmp_path / src.name
+    shutil.copy2(src, pdf)
+    mp.render_previews(pdf)
+    incipit = tmp_path / "previews" / f"{pdf.stem}-incipit.png"
+    assert incipit.exists()
+    from PIL import Image
+    w, h = Image.open(incipit).size
+    assert w == int(mp.INCIPIT_WIDTH * mp.WIDTH_PX)
+    assert 90 < h < 220  # one staff plus marks and a lyric line, not half a page
+
+
+def test_find_first_staff_raises_on_blank_page() -> None:
+    import numpy as np
+    with pytest.raises(ValueError, match="no five-line staff"):
+        mp.find_first_staff(np.full((400, 300), 255, dtype=np.uint8))

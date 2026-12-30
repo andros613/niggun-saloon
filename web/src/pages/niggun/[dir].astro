@@ -85,72 +85,77 @@ function sourceName(url: string): string {
   description={n.subtitle || `${n.title} — arranged by ${n.arranger}`}
 >
   <div class="niggun-detail">
-    {parentNiggun && (
-      <div class="back-link">
-        <a href={`${base}niggun/${parentNiggun.dir}/`}>← {parentNiggun.title}</a>
-      </div>
-    )}
+    <div class="back-link">
+      {parentNiggun
+        ? <a href={`${base}niggun/${parentNiggun.dir}/`}>← Back to {parentNiggun.title}</a>
+        : <a href={base}>← All niggunim</a>}
+    </div>
 
-    <div>
+    <header class="detail-head">
       <h1>{n.title}</h1>
       {n.subtitle && <p class="sub">{n.subtitle}</p>}
-      <div class="detail-tags">
-        {n.arrangement_type === 'piano'  && <span class="tag tag-has-piano">🎹 Piano Arrangement</span>}
-        {n.arrangement_type === 'choral' && <span class="tag tag-has-choral">🎼 Choral Arrangement</span>}
-        {n.tags.map(t => (
-          <span class={`tag tag-${t}`}>{tagLabel(t)}</span>
-        ))}
-      </div>
-    </div>
-
-    <div class="meta-row">
-      {n.key         && <span>🎼 {n.key}</span>}
-      {n.tempo_bpm   && <span>♩= {n.tempo_bpm} bpm</span>}
-      {n.arranger    && <span>✍️ {n.arranger}</span>}
-      {n.date_gregorian && <span>📅 {n.date_gregorian}{n.date_hebrew ? ` / ${n.date_hebrew}` : ''}</span>}
-      {n.version     && <span>{n.version}</span>}
-      {n.license     && <span>{n.license}</span>}
-    </div>
-
-    {n.description && (
-      <p>{n.description}</p>
-    )}
-
-    {mp3Url && (
-      <div class="audio-section">
-        <h2>Listen</h2>
-        <audio
-          id="audio-player"
-          controls
-          src={mp3Url}
-          data-title={n.title}
-          data-artist={n.arranger ?? ''}
-          data-artwork={`${base}temple_v02.png`}
-        />
-        <div class="speed-controls">
-          <label for="speed-select">Speed:</label>
-          <select id="speed-select">
-            {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map(s => (
-              <option value={s} selected={s === 1}>{s}x</option>
-            ))}
-          </select>
+      {(n.arrangement_type || n.tags.length > 0) && (
+        <div class="detail-tags">
+          {n.arrangement_type === 'piano'  && <span class="tag tag-has-piano">Piano arrangement</span>}
+          {n.arrangement_type === 'choral' && <span class="tag tag-has-choral">Choral arrangement</span>}
+          {n.tags.map(t => (
+            <span class={`tag tag-${t}`}>{tagLabel(t)}</span>
+          ))}
         </div>
-      </div>
-    )}
+      )}
+      <dl class="facts">
+        {n.key            && <div><dt>Key</dt><dd>{n.key}</dd></div>}
+        {n.tempo_bpm      && <div><dt>Tempo</dt><dd>♩ = {n.tempo_bpm}</dd></div>}
+        {n.arranger       && <div><dt>Arranged by</dt><dd>{n.arranger}</dd></div>}
+        {n.date_gregorian && <div><dt>Date</dt><dd>{n.date_gregorian}{n.date_hebrew ? ` / ${n.date_hebrew}` : ''}</dd></div>}
+        {n.version        && <div><dt>Version</dt><dd>{n.version}</dd></div>}
+      </dl>
+    </header>
 
-    <div class="download-links">
-      {mp3Url  && <a href={mp3Url}  download>🎵 Download MP3</a>}
-      {pdfUrl  && <a href={pdfUrl}  download>📄 Download PDF</a>}
-      {midiUrl && <a href={midiUrl} download>🎹 Download MIDI</a>}
-      {lyUrl   && <a href={lyUrl}   download>🎼 Download LilyPond</a>}
-    </div>
+    {n.description && <p class="detail-description">{n.description}</p>}
+
+    {(mp3Url || pdfUrl || midiUrl || lyUrl) && (
+      <section aria-labelledby="listen-h">
+        <h2 id="listen-h" class="section-head">{mp3Url ? 'Listen' : 'Downloads'}</h2>
+        <div class="listen">
+          {mp3Url && (
+            <audio
+              id="audio-player"
+              controls
+              preload="metadata"
+              src={mp3Url}
+              data-title={n.title}
+              data-artist={n.arranger ?? ''}
+              data-artwork={`${base}temple_v02.png`}
+            />
+          )}
+          <div class="listen-row">
+            {mp3Url && (
+              <div class="speed-controls">
+                <label for="speed-select">Speed</label>
+                <select id="speed-select">
+                  {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map(s => (
+                    <option value={s} selected={s === 1}>{s === 1 ? 'Normal' : `${s}×`}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div class="download-links">
+              {pdfUrl  && <a class="btn" href={pdfUrl}  download>Download PDF</a>}
+              {mp3Url  && <a class="btn" href={mp3Url}  download>MP3</a>}
+              {midiUrl && <a class="btn" href={midiUrl} download>MIDI</a>}
+              {lyUrl   && <a class="btn" href={lyUrl}   download>LilyPond</a>}
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
 
     {pdfUrl && (
-      <div class="pdf-viewer">
-        <h2>Sheet Music</h2>
-        <div class="sheet-actions">
-          <a class="btn btn-primary" href={pdfUrl} download>Download PDF</a>
-          <a class="btn" href={pdfUrl} target="_blank" rel="noopener">Open full size</a>
+      <section aria-labelledby="sheet-h">
+        <div class="section-head">
+          <h2 id="sheet-h">Sheet music</h2>
+          <a class="btn" href={pdfUrl} target="_blank" rel="noopener">Open full-size PDF</a>
         </div>
         {pagePreviews.length > 0 ? (
           <a class="sheet-pages" href={pdfUrl} target="_blank" rel="noopener" title="Open the full-size PDF">
@@ -160,14 +165,14 @@ function sourceName(url: string): string {
             ))}
           </a>
         ) : (
-          <p class="sheet-missing">Preview not available. Use the buttons above to view the PDF.</p>
+          <p class="sheet-missing">No preview yet. Open the PDF with the button above.</p>
         )}
-      </div>
+      </section>
     )}
 
     {n.references.length > 0 && (
       <div class="references">
-        <h2>Sources &amp; References</h2>
+        <h2 class="section-head">Sources and references</h2>
         <div class="ref-list">
           {n.references.map(ref => (
             <div class="ref-item">
@@ -200,7 +205,7 @@ function sourceName(url: string): string {
 
     {(wordsHe || wordsEn || wordsTh || wordsAshk) && (
       <div>
-        <h2>Lyrics</h2>
+        <h2 class="section-head">Words</h2>
         <div class="lyrics-pane">
           {wordsHe && (
             <div class="lyrics-col">
@@ -210,7 +215,7 @@ function sourceName(url: string): string {
           )}
           {wordsTh && (
             <div class="lyrics-col">
-              <h3>Transliteration (TH)</h3>
+              <h3>Transliteration (Tehillat Hashem)</h3>
               <pre>{wordsTh}</pre>
             </div>
           )}
@@ -233,14 +238,14 @@ function sourceName(url: string): string {
       <div class="arrangements">
         {pianoDetails.length > 0 && (
           <div>
-            <h2>Piano Arrangements</h2>
+            <h2 class="section-head">Piano arrangements</h2>
             <div class="arrangement-list">
               {pianoDetails.map(arr => (
                 <a href={`${base}niggun/${arr.dir}/`} class="arrangement-card">
-                  <span class="tag tag-has-piano">🎹 Piano</span>
+                  <span class="tag tag-has-piano">Piano</span>
                   <span class="arr-title">{arr.title || arr.dir}</span>
                   {arr.key && <span class="arr-meta">{arr.key}</span>}
-                  {arr.arranger && <span class="arr-meta">✍️ {arr.arranger}</span>}
+                  {arr.arranger && <span class="arr-meta">{arr.arranger}</span>}
                 </a>
               ))}
             </div>
@@ -248,14 +253,14 @@ function sourceName(url: string): string {
         )}
         {choralDetails.length > 0 && (
           <div>
-            <h2>Choral Arrangements</h2>
+            <h2 class="section-head">Choral arrangements</h2>
             <div class="arrangement-list">
               {choralDetails.map(arr => (
                 <a href={`${base}niggun/${arr.dir}/`} class="arrangement-card">
-                  <span class="tag tag-has-choral">🎼 Choral</span>
+                  <span class="tag tag-has-choral">Choral</span>
                   <span class="arr-title">{arr.title || arr.dir}</span>
                   {arr.key && <span class="arr-meta">{arr.key}</span>}
-                  {arr.arranger && <span class="arr-meta">✍️ {arr.arranger}</span>}
+                  {arr.arranger && <span class="arr-meta">{arr.arranger}</span>}
                 </a>
               ))}
             </div>

@@ -18,6 +18,7 @@ https://andros613.github.io/niggun-saloon/ (GitHub Pages, repo `andros613/niggun
 - `web/` — Astro + React frontend. `web/public/assets/` holds copies of the renders.
   The niggun page shows sheet music as PNG page images (`assets/<dir>/previews/<stem>-p<N>.png`,
   rendered by `tools/make_previews.py`, needs poppler), not a PDF iframe, which phones show unreliably.
+  It also writes `<stem>-incipit.png` (the opening bars), the picture on each home-page card.
 
 ## Workflows
 - New niggun (human steps in `NEW_NIGGUN.md`): `uv run tools/seed_niggun.py "Title" [--variant-of NNN] [--key "e minor"] [--time 6/8] [--tempo 50] [--tags a,b]`.
@@ -27,7 +28,7 @@ https://andros613.github.io/niggun-saloon/ (GitHub Pages, repo `andros613/niggun
 - Publish: `./update_website.sh [--dry-run]` rebuilds metadata + catalog, copies assets to
   `web/public/assets/`, commits **and pushes** to main. A push touching `web/**`, `catalog.json` or
   `data/**/metadata.json` triggers `deploy-site.yml`. Don't run it without the user asking.
-- Tests: `uv run --with pytest --with pyluach --with pydantic pytest tools/tests`; web: `cd web && npm test`.
+- Tests: `uv run --with pytest --with pyluach --with pydantic --with numpy --with pillow --with scipy pytest tools/tests`; web: `cd web && npm test`.
 - Recording booth (sing-to-search test set): `uv run tools/recorder/record_server.py` -> http://127.0.0.1:8765.
   Saves takes + `manifest.jsonl` to `~/data/niggun-saloon/recordings/` (refuses paths inside the repo).
 - Web dev: `cd web && npm run dev`. `npm ci` needs a GitHub token with `read:packages` for `@andros613/theme`.

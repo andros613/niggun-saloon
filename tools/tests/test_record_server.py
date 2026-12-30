@@ -1,4 +1,4 @@
-"""Run: uv run --with pytest --with pyluach --with pydantic pytest tools/tests"""
+"""Run: uv run --with pytest --with pyluach --with pydantic --with numpy --with pillow --with scipy pytest tools/tests"""
 
 import datetime as dt
 import json

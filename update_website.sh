@@ -36,12 +36,12 @@ find data -type f -not -path "*/versions/*" \( -name "*.mp3" -o -name "*.pdf" -o
       dir=$(basename "$(dirname "$src")")
       dest="web/public/assets/$dir"
       mkdir -p "$dest"
-      cp "$src" "$dest/"
+      cp -p "$src" "$dest/"  # keep mtime so make_previews skips unchanged PDFs
     done
 
 echo ""
 echo "=== Step 3b: Render sheet-music page images (web/public/assets/*/previews/) ==="
-python3.13 tools/make_previews.py
+uv run -q tools/make_previews.py
 
 echo ""
 echo "=== Step 4: Stage changes ==="

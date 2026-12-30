@@ -18,15 +18,16 @@ const base = import.meta.env.BASE_URL;
   </head>
   <body>
     <header class="site-header">
-      <a href={PORTAL_URL}>{BRAND_NAME}</a>
-      <span class="site-header-sep">›</span>
-      <a href={base} class="site-tool-name">🎵 Niggun Saloon</a>
-      <span class="site-header-sep">|</span>
-      <nav>
-        <a href={`${base}random/`}>🎲 Random</a>
-        <span class="site-header-sep">|</span>
-        <a href={`${base}about/`}>About</a>
-      </nav>
+      <div class="site-header-inner">
+        <a href={PORTAL_URL} class="hub-link">{BRAND_NAME}</a>
+        <span class="site-header-sep hub-sep" aria-hidden="true">/</span>
+        <a href={base} class="site-tool-name">Niggun Saloon</a>
+        <nav aria-label="Main">
+          <a href={base}>Browse</a>
+          <a href={`${base}random/`}>Random niggun</a>
+          <a href={`${base}about/`}>About</a>
+        </nav>
+      </div>
     </header>
     <main>
       <slot />
@@ -34,14 +35,15 @@ const base = import.meta.env.BASE_URL;
     <footer class="site-footer">
       <div class="footer-inner">
 
+        <p class="footer-note">Arrangements by Amichai Andy Rosenbaum, shared under CC BY-NC-SA 4.0.</p>
         <div class="footer-col">
-          <p class="footer-heading">Found a bug?</p>
+          <p class="footer-heading">Found a mistake?</p>
           <a
             class="footer-link"
             href="https://github.com/andros613/niggun-saloon/issues/new"
             target="_blank"
             rel="noopener noreferrer"
-          >Open a GitHub issue</a>
+          >Report it on GitHub</a>
         </div>
 
         {/* TEMP: hidden until the Tally feedback form and Buttondown list are set up.

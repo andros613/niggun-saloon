@@ -1,4 +1,6 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import Layout from '../layouts/Layout.astro';
 import HeroImage from '@andros613/theme/components/HeroImage.astro';
 import { loadCatalog } from '../lib/catalog';
@@ -11,6 +13,13 @@ const hasPianoNigguns = nigguns.some(n => n.piano_arrangements.length > 0);
 const hasChoralNigguns = nigguns.some(n => n.choral_arrangements.length > 0);
 
 const base = import.meta.env.BASE_URL;
+
+// Opening bars of each sheet (tools/make_previews.py): assets/<dir>/previews/<pdf stem>-incipit.png
+function incipitUrl(pdfRel: string | undefined): string | null {
+  if (!pdfRel) return null;
+  const rel = `${path.dirname(pdfRel)}/previews/${path.basename(pdfRel, '.pdf')}-incipit.png`;
+  return fs.existsSync(path.resolve(process.cwd(), 'public', rel)) ? `${base}${rel}` : null;
+}
 ---
 <Layout title="Browse">
   <HeroImage
@@ -20,30 +29,37 @@ const base = import.meta.env.BASE_URL;
     subtitle="Jewish music arrangements by Amichai Andy Rosenbaum"
   />
 
-  <div class="search-bar-wrap">
-    <span class="search-icon" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <input
-      id="search-input"
-      class="search-input"
-      type="search"
-      placeholder="Search by title…"
-      autocomplete="off"
-      spellcheck="false"
-    />
-    <button id="search-clear" class="search-clear" aria-label="Clear search" hidden>✕</button>
+  <div class="browse-intro">
+    <p>{nigguns.length} niggunim with sheet music and recordings. Search by name, or narrow down by occasion.</p>
   </div>
 
-  <div class="tag-filter" id="tag-filter">
-    {allTags.map(t => (
-      <button class={`tag-chip tag-${t}`} data-tag={t}>{tagLabelFn(t)}</button>
-    ))}
-    {hasPianoNigguns  && <button class="tag-chip tag-has-piano"  data-tag="has-piano">🎹 Piano arr.</button>}
-    {hasChoralNigguns && <button class="tag-chip tag-has-choral" data-tag="has-choral">🎼 Choral arr.</button>}
+  <div class="browse-tools">
+    <div class="search-bar-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <input
+        aria-label="Search niggunim by name"
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Search niggunim by name"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="search-clear" class="search-clear" aria-label="Clear search" hidden>✕</button>
+    </div>
+
+    <div class="tag-filter" id="tag-filter">
+      {allTags.map(t => (
+        <button class={`tag-chip tag-${t}`} data-tag={t}>{tagLabelFn(t)}</button>
+      ))}
+      {hasPianoNigguns  && <button class="tag-chip tag-has-piano"  data-tag="has-piano">Has piano arrangement</button>}
+      {hasChoralNigguns && <button class="tag-chip tag-has-choral" data-tag="has-choral">Has choral arrangement</button>}
+    </div>
   </div>
 
   <p class="result-count" id="result-count" aria-live="polite"></p>
@@ -59,19 +75,27 @@ const base = import.meta.env.BASE_URL;
         <a href={`${base}niggun/${n.dir}/`} class="niggun-card"
            data-tags={syntheticTags.join(',')}
            data-title={`${n.title} ${n.subtitle ?? ''}`.toLowerCase()}>
-          <h2>{n.title}</h2>
-          {n.subtitle && <p class="subtitle">{n.subtitle}</p>}
-          <div class="meta">
-            {n.key       && <span>{n.key}</span>}
-            {n.tempo_bpm && <span>♩= {n.tempo_bpm}</span>}
-            {n.date_gregorian && <span>{n.date_gregorian}</span>}
-          </div>
-          <div class="badges">
-            {n.tags.map(t => (
-              <span class={`tag tag-${t}`}>{tagLabelFn(t)}</span>
-            ))}
-            {n.piano_arrangements.length  > 0 && <span class="tag tag-has-piano">🎹 Piano</span>}
-            {n.choral_arrangements.length > 0 && <span class="tag tag-has-choral">🎼 Choral</span>}
+          {incipitUrl(n.asset_urls?.pdf) && (
+            <span class="card-incipit">
+              <img src={incipitUrl(n.asset_urls?.pdf)!} alt="" loading="lazy" decoding="async" />
+            </span>
+          )}
+          <div class="card-body">
+            <h2>{n.title}</h2>
+            {n.subtitle && <p class="subtitle">{n.subtitle}</p>}
+            <div class="card-foot">
+              <div class="meta">
+                {n.key       && <span>{n.key}</span>}
+                {n.tempo_bpm && <span>♩ = {n.tempo_bpm}</span>}
+              </div>
+              <div class="badges">
+                {n.tags.map(t => (
+                  <span class={`tag tag-${t}`}>{tagLabelFn(t)}</span>
+                ))}
+                {n.piano_arrangements.length  > 0 && <span class="tag tag-has-piano">Piano</span>}
+                {n.choral_arrangements.length > 0 && <span class="tag tag-has-choral">Choral</span>}
+              </div>
+            </div>
           </div>
         </a>
       );
@@ -80,7 +104,7 @@ const base = import.meta.env.BASE_URL;
 
   <div class="empty-state" id="empty-state" hidden>
     <span class="empty-icon">𝄞</span>
-    <p>No nigguns match your search.</p>
+    <p>No niggun matches that search and those filters.</p>
     <button id="empty-reset">Clear filters</button>
   </div>
 </Layout>
@@ -116,7 +140,7 @@ const base = import.meta.env.BASE_URL;
     const total = cards.length;
     resultCount.textContent = visible === total
       ? ''
-      : `${visible} of ${total} nigguns`;
+      : `Showing ${visible} of ${total} niggunim`;
 
     emptyState.hidden = visible > 0;
   }
